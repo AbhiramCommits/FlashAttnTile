@@ -34,8 +34,7 @@ PEAK_FP16_SPEC_TFLOPS: dict[tuple[int, int], tuple[float, str]] = {
     (8, 6): (125.0, "NVIDIA A10 datasheet, dense FP16 tensor core, no sparsity"),
     (8, 9): (362.05, "NVIDIA L40S datasheet, dense FP16 tensor core, no sparsity"),
     (9, 0): (989.4, "NVIDIA H100 SXM datasheet, dense FP16 tensor core, no sparsity; "
-                    "SXM variant assumed for compute capability 9.0"),
-    (10, 0): (1650.0, "NVIDIA H200 SXM datasheet, dense FP16 tensor core, no sparsity"),
+                    "the H200 has the same rate; SXM variant assumed for compute capability 9.0"),
 }
 
 # Name-keyed overrides. Compute capability alone is not enough to distinguish a

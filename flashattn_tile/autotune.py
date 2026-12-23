@@ -407,8 +407,10 @@ def best_config(kind: str, signature: str, path: Path | None = None) -> dict | N
 
 
 def initialize_store(note: str) -> None:
-    """Create/refresh the tuned-config store with an explanatory meta block."""
+    """Record why the store is empty. A store that already holds configs is left alone."""
     data = _load_store()
+    if data["configs"]:
+        return
     data["_meta"].update(
         {
             "schema_version": 1,

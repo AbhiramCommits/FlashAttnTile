@@ -121,3 +121,18 @@ def test_save_and_load_best_config(tmp_path, monkeypatch):
 def test_time_callable_rejects_bad_iters():
     with pytest.raises(ValueError):
         at.time_callable(lambda: None, warmup=0, iters=1)
+
+
+def test_cpu_run_keeps_the_note_of_a_tuned_store(tmp_path, monkeypatch):
+    import json
+
+    from flashattn_tile import autotune
+
+    store = tmp_path / "tuned_configs.json"
+    monkeypatch.setattr(autotune, "TUNED_CONFIGS_PATH", store)
+    autotune.initialize_store("nothing tuned")
+    assert json.loads(store.read_text())["_meta"]["note"] == "nothing tuned"
+    autotune.save_best("decode", "sig", {"BLOCK_N": 64})
+    before = store.read_text()
+    autotune.initialize_store("nothing tuned")
+    assert store.read_text() == before

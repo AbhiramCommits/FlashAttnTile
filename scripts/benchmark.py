@@ -556,8 +556,10 @@ def collect_occupancy(baselines: dict) -> dict:
             if "%" in line and any(key in line for key in ("sm__throughput", "dram__throughput",
                                                            "occupancy_limit_shared_mem")):
                 parsed[line.split()[0]] = line
-        return {"method": "ncu", "raw_path": str(out_path.relative_to(ROOT)),
-                "metrics": parsed, "returncode": proc.returncode}
+        # Containers often deny the hardware counters; then only the estimate below is left.
+        if proc.returncode == 0 and parsed:
+            return {"method": "ncu", "raw_path": str(out_path.relative_to(ROOT)),
+                    "metrics": parsed, "returncode": proc.returncode}
     if torch.cuda.is_available():
         props = torch.cuda.get_device_properties(0)
         smem_per_sm = int(getattr(props, "shared_memory_per_multiprocessor", 0) or 0)
