@@ -9,12 +9,12 @@ iterations) and reports
 * decode: achieved HBM GB/s and % of the datasheet HBM peak, across batch,
   context length, number of heads and page size.
 
-FlashAttention-2 (the ``flash_attn`` package) and vLLM paged attention are not
-installed in this container: ``flash-attn`` would require a long source build
-(no matching prebuilt wheel for torch 2.8/cu128), and vLLM is a heavy install
-that risks the torch pin. PyTorch's built-in SDPA *flash* backend is used as the
-flash-attention-style baseline, and SDPA's math backend is recorded for the
-prefill sweep to show the tensor-core gap.
+Baselines are PyTorch's SDPA (flash backend for prefill) and FlashAttention-2 when
+the ``flash_attn`` package is installed. SDPA needs K/V expanded to one head per
+query head; FlashAttention-2 reads grouped K/V directly, as our kernels do. Both
+decode baselines get K/V already gathered from the pages, and that gather is not
+timed. vLLM is not a baseline: its paged attention is not exposed as a kernel that
+can be timed alone.
 
 Artifacts
 ---------
@@ -47,6 +47,13 @@ try:
     from triton.testing import do_bench
 except Exception:  # pragma: no cover
     do_bench = None
+
+try:
+    from flash_attn import __version__ as FLASH_ATTN_VERSION
+    from flash_attn import flash_attn_func
+except Exception:  # pragma: no cover - optional baseline
+    flash_attn_func = None
+    FLASH_ATTN_VERSION = None
 
 RESULTS = ROOT / "results"
 DEV = "cuda"
@@ -127,6 +134,14 @@ def benchmark_prefill(dtype, dtype_name, peak_t, peak_bw):
                                                        "head_dim": D, "page_size": None},
                          dtype_name, ms, flops, nbytes, peak_t, peak_bw, {"tag": tag}))
 
+        if flash_attn_func is not None:
+            qf, kf, vf = (x.view(batch, seq, -1, D) for x in (q, k, v))
+            ms_fa2 = bench(lambda: flash_attn_func(qf, kf, vf, causal=True))
+            rows.append(_row("prefill", "flash_attn_2",
+                             {"batch": batch, "seq_len": seq, "num_heads": heads,
+                              "num_kv_heads": kv_heads, "head_dim": D, "page_size": None},
+                             dtype_name, ms_fa2, flops, nbytes, peak_t, peak_bw, {"tag": tag}))
+
         qd = q.view(batch, seq, heads, D).transpose(1, 2)
         kd = k.view(batch, seq, kv_heads, D).transpose(1, 2)
         vd = v.view(batch, seq, kv_heads, D).transpose(1, 2)
@@ -186,6 +201,11 @@ def benchmark_decode(dtype, dtype_name, peak_t, peak_bw):
         if expand_elems * 2 * dtype.itemsize < 12 * 1024**3:
             gk, gv = gather_paged(cache.k_cache, cache.v_cache, cache.page_table,
                                   cache.seq_lens, cache.page_size)
+            if flash_attn_func is not None:
+                ms_fa2 = bench(lambda: flash_attn_func(q.unsqueeze(1), gk, gv, causal=False))
+                rows.append(_row("decode", "flash_attn_2", shape, dtype_name, ms_fa2, flops,
+                                 nbytes, peak_t, peak_bw,
+                                 {"tag": tag, "note": "gathered K/V, attention only"}))
             g = heads // kv_heads
             if g != 1:
                 k_s = gk.permute(0, 2, 1, 3).repeat_interleave(g, dim=1).contiguous()
@@ -238,6 +258,9 @@ def _speedups(rows):
         ref = d.get("sdpa_flash") or d.get("sdpa")
         if ours and ref and ref["latency_ms"] == ref["latency_ms"]:  # not NaN
             ours["speedup_vs_sdpa"] = ref["latency_ms"] / ours["latency_ms"]
+        fa2 = d.get("flash_attn_2")
+        if ours and fa2:
+            ours["speedup_vs_fa2"] = fa2["latency_ms"] / ours["latency_ms"]
     return rows
 
 
@@ -254,8 +277,11 @@ def _plot(rows, peak_t, peak_bw):
     if pre:
         fig, ax = plt.subplots(figsize=(8, 5))
         for path, color, label in (("flashattn_tile", "#0b6e4f", "FlashAttnTile"),
-                                   ("sdpa_flash", "#1f77b4", "SDPA (flash)")):
+                                   ("sdpa_flash", "#1f77b4", "SDPA (flash)"),
+                                   ("flash_attn_2", "#d62728", "FlashAttention-2")):
             pts = sorted([r for r in pre if r["path"] == path], key=lambda r: r["seq_len"])
+            if not pts:
+                continue
             ax.plot([p["seq_len"] for p in pts], [p["tflops"] for p in pts],
                     marker="o", color=color, label=label)
         ax.axhline(peak_t, color="#aa3377", ls=":", label=f"peak {peak_t:.1f} TFLOP/s (spec)")
@@ -293,8 +319,10 @@ def _plot(rows, peak_t, peak_bw):
 def main():
     torch.manual_seed(0)
     env = probe()
-    peak_t = peak_fp16_tflops_spec()[0] or 30.3
-    peak_bw = peak_hbm_gbs_spec() or 300.0
+    peak_t = peak_fp16_tflops_spec()[0]
+    peak_bw = peak_hbm_gbs_spec()
+    if peak_t is None or peak_bw is None:
+        raise SystemExit(f"no datasheet peaks for {env['gpu_name']}; add them to env.py")
 
     print(f"[benchmark] GPU={env['gpu_name']} peak_tflops={peak_t} peak_hbm={peak_bw} GB/s")
 
@@ -318,8 +346,7 @@ def main():
         "peak_hbm_gbs_spec": peak_bw,
         "baselines": {
             "sdpa_flash": "torch built-in flash backend (FlashAttention-style)",
-            "flash_attn": "not installed (needs long source build for torch 2.8/cu128)",
-            "vllm": "not installed (heavy install, torch-pin risk)",
+            "flash_attn_2": FLASH_ATTN_VERSION or "not installed",
         },
         "timing": "triton.testing.do_bench, warmup=25ms rep=100ms, median, L2 flushed",
     }
@@ -370,13 +397,14 @@ def _print_summary(rows):
                                                  x.get("page_size") or 0, x.get("num_heads") or 0)):
                 pct = r.get("pct_peak_tflops") if mode == "prefill" else r.get("pct_peak_hbm")
                 sp = r.get("speedup_vs_sdpa")
+                sf = r.get("speedup_vs_fa2")
                 dim = (f"b={r['batch']} L={r['seq_len']}" if mode == "decode"
                        else f"L={r['seq_len']} H={r['num_heads']}/{r['num_kv_heads']}"
                        if tag in ("heads", "gqa") else f"L={r['seq_len']}")
                 if mode == "decode" and tag == "page_size":
                     dim = f"ps={r['page_size']} L={r['seq_len']}"
                 print(f"  {dim:22s} {met}={fmt(r[met], 2)}  pct={fmt(pct, 1)}%  "
-                      f"speedup_vs_sdpa={fmt(sp, 2)}x")
+                      f"vs_sdpa={fmt(sp, 2)}x vs_fa2={fmt(sf, 2)}x")
 
 
 if __name__ == "__main__":
