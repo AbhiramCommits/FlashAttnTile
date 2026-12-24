@@ -1,13 +1,13 @@
 {
-  "generated_utc": "2026-10-21T03:23:17.938792+00:00",
+  "generated_utc": "2026-12-23T23:59:39.288047+00:00",
   "environment": {
-    "timestamp_utc": "2026-10-21T03:23:17.938809+00:00",
+    "timestamp_utc": "2026-12-23T23:59:39.288062+00:00",
     "torch_version": "2.8.0+cu128",
     "torch_cuda_version": "12.8",
     "triton_version": "3.4.0",
     "triton_available": true,
     "python_version": "3.12.3",
-    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
     "machine": "x86_64",
     "processor": "x86_64",
     "cuda_available": true,
@@ -27,9 +27,9 @@
     "cpu_count": 48,
     "torch_num_threads": 24,
     "load_average": {
-      "1m": 2.01513671875,
-      "5m": 1.98828125,
-      "15m": 1.80859375
+      "1m": 5.931640625,
+      "5m": 8.62451171875,
+      "15m": 7.83251953125
     }
   },
   "precision": "fp32 accumulation throughout the reference; 16-bit rows measure input/output storage rounding",

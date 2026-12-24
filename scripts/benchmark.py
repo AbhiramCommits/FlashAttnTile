@@ -53,7 +53,9 @@ from flashattn_tile.autotune import (  # noqa: E402
     time_callable,
 )
 from flashattn_tile.env import probe, triton_available  # noqa: E402
+from flashattn_tile.kernels.decode import DEFAULT_CONFIG as DECODE_DEFAULT_CONFIG  # noqa: E402
 from flashattn_tile.kernels.decode import paged_decode_attention  # noqa: E402
+from flashattn_tile.kernels.prefill import DEFAULT_CONFIG as PREFILL_DEFAULT_CONFIG  # noqa: E402
 from flashattn_tile.kernels.prefill import prefill_attention  # noqa: E402
 from flashattn_tile.paging import allocate, gather_paged  # noqa: E402
 from flashattn_tile.reference import ref_attention_dense, ref_attention_paged  # noqa: E402
@@ -243,6 +245,9 @@ def benchmark_decode_gpu(dtype: torch.dtype, dtype_name: str, hbm_gbs: float | N
             ps = FULL_DECODE["page_size"]
             shape = {"batch": batch, "seq_len": ctx, "num_heads": H, "num_kv_heads": Hkv,
                      "head_dim": D, "page_size": ps}
+            # Free the previous shape first: two of the large ones do not fit together.
+            cache = kf = vf = None
+            torch.cuda.empty_cache()
             cache = _fill_cache(batch, ctx, ps, Hkv, D, dtype, "cuda")
             q = (torch.randn(batch, H, D, device="cuda") * 0.2).to(dtype)
             flops = flops_attention(H, D, 1, ctx, causal=True, batch=batch)
@@ -253,7 +258,10 @@ def benchmark_decode_gpu(dtype: torch.dtype, dtype_name: str, hbm_gbs: float | N
             problem = {
                 "kind": "decode",
                 "signature": signature,
-                "runner": lambda cfg: paged_decode_attention(q, cache, config=cfg),
+                # Page geometry is fixed by the cache, so the kernel takes no BLOCK_M/BLOCK_N.
+                "runner": lambda cfg: paged_decode_attention(
+                    q, cache, config={key: cfg[key] for key in DECODE_DEFAULT_CONFIG}
+                ),
                 "flops": flops,
                 "bytes": nbytes,
             }
@@ -276,25 +284,33 @@ def benchmark_decode_gpu(dtype: torch.dtype, dtype_name: str, hbm_gbs: float | N
                 ours["pct_measured_hbm"] = 100.0 * ours["gbytes_per_s"] / hbm_gbs
             rows.append(ours)
 
-            q_sdpa, k_sdpa, v_sdpa = _sdpa_decode_inputs(cache, q)
-            gather_stats = _measure(
-                lambda: gather_paged(cache.k_cache, cache.v_cache, cache.page_table,
-                                     cache.seq_lens, cache.page_size),
-                max(1, warmup // 2), max(5, iters // 2),
-            )
-            # A single decode query sees the full cache: no causal mask (PyTorch's
-            # is_causal=True uses top-left alignment for non-square shapes).
-            sdpa_stats = _measure(
-                lambda: F.scaled_dot_product_attention(q_sdpa, k_sdpa, v_sdpa, is_causal=False),
-                warmup, iters,
-            )
-            nbytes_sdpa = bytes_attention("decode", batch, 1, ctx, H, H, D, dtype.itemsize)
-            sdpa = _row("decode", "sdpa", device, shape, flops, nbytes_sdpa, sdpa_stats, dtype_name,
-                        gather_ms=gather_stats["median_ms"],
-                        notes="attention only; gather timed separately; K/V expanded for GQA")
-            if hbm_gbs:
-                sdpa["pct_measured_hbm"] = 100.0 * sdpa["gbytes_per_s"] / hbm_gbs
-            rows.append(sdpa)
+            # Expanding K/V for GQA needs group-size times the cache, which the largest
+            # shapes do not have room for.
+            try:
+                q_sdpa, k_sdpa, v_sdpa = _sdpa_decode_inputs(cache, q)
+                gather_stats = _measure(
+                    lambda: gather_paged(cache.k_cache, cache.v_cache, cache.page_table,
+                                         cache.seq_lens, cache.page_size),
+                    max(1, warmup // 2), max(5, iters // 2),
+                )
+                # A single decode query sees the full cache: no causal mask (PyTorch's
+                # is_causal=True uses top-left alignment for non-square shapes).
+                sdpa_stats = _measure(
+                    lambda: F.scaled_dot_product_attention(q_sdpa, k_sdpa, v_sdpa, is_causal=False),
+                    warmup, iters,
+                )
+                nbytes_sdpa = bytes_attention("decode", batch, 1, ctx, H, H, D, dtype.itemsize)
+                sdpa = _row("decode", "sdpa", device, shape, flops, nbytes_sdpa, sdpa_stats, dtype_name,
+                            gather_ms=gather_stats["median_ms"],
+                            notes="attention only; gather timed separately; K/V expanded for GQA")
+                if hbm_gbs:
+                    sdpa["pct_measured_hbm"] = 100.0 * sdpa["gbytes_per_s"] / hbm_gbs
+                rows.append(sdpa)
+            except torch.OutOfMemoryError:
+                skips.append({"mode": "decode", "path": "sdpa", "batch": batch, "seq_len": ctx,
+                              "reason": "expanded K/V does not fit in GPU memory"})
+            q_sdpa = k_sdpa = v_sdpa = None
+            torch.cuda.empty_cache()
 
             if baselines["flash_attn"]["available"]:
                 try:
@@ -362,8 +378,10 @@ def benchmark_prefill_gpu(dtype: torch.dtype, dtype_name: str, hbm_gbs: float | 
         problem = {
             "kind": "prefill",
             "signature": signature,
-            "runner": lambda cfg: prefill_attention(q, k, v, cu, cu, seq, seq, causal=True,
-                                                    config=cfg),
+            "runner": lambda cfg: prefill_attention(
+                q, k, v, cu, cu, seq, seq, causal=True,
+                config={key: cfg[key] for key in PREFILL_DEFAULT_CONFIG},
+            ),
             "flops": flops,
             "bytes": nbytes,
         }
@@ -621,6 +639,10 @@ def _write_csv(rows, path: Path):
         writer.writerows(rows)
 
 
+def _skip_key(skip: dict) -> tuple:
+    return skip["mode"], skip["path"], skip.get("batch"), skip.get("seq_len")
+
+
 def _merge_payload(payload: dict, mode: str, mode_payload: dict, out_path: Path):
     status = payload["status"]
     if out_path.exists():
@@ -641,8 +663,8 @@ def _merge_payload(payload: dict, mode: str, mode_payload: dict, out_path: Path)
                                       mode: mode_payload["autotuning"]}
             existing["occupancy"] = payload["occupancy"]
             existing["skip_reasons"] = sorted(
-                {**{s["mode"] + ":" + s["path"]: s for s in existing.get("skip_reasons", [])},
-                 **{s["mode"] + ":" + s["path"]: s for s in payload["skip_reasons"]}}.values(),
+                {**{_skip_key(s): s for s in existing.get("skip_reasons", [])},
+                 **{_skip_key(s): s for s in payload["skip_reasons"]}}.values(),
                 key=lambda s: (s["mode"], s["path"]),
             )
             out_path.write_text(json.dumps(existing, indent=2) + "\n")

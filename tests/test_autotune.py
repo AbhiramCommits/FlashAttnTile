@@ -6,6 +6,7 @@ import json
 
 import pandas as pd
 import pytest
+import torch
 
 from flashattn_tile import autotune as at
 
@@ -136,3 +137,61 @@ def test_cpu_run_keeps_the_note_of_a_tuned_store(tmp_path, monkeypatch):
     before = store.read_text()
     autotune.initialize_store("nothing tuned")
     assert store.read_text() == before
+
+
+def test_best_config_reads_the_store_once(tmp_path, monkeypatch):
+    """The kernels look their config up on every launch, so it must not touch the disk."""
+    monkeypatch.setattr(at, "TUNED_CONFIGS_PATH", tmp_path / "tuned_configs.json")
+    at.save_best("decode", "sig", {"split_k": 4})
+    reads = []
+    load = at._load_store
+    monkeypatch.setattr(at, "_load_store", lambda path=None: reads.append(1) or load(path))
+    for _ in range(5):
+        assert at.best_config("decode", "sig") == {"split_k": 4}
+    assert len(reads) == 1
+    at.best_config("decode", "sig")["split_k"] = 99
+    assert at.best_config("decode", "sig") == {"split_k": 4}
+    at.save_best("decode", "sig", {"split_k": 8})
+    assert at.best_config("decode", "sig") == {"split_k": 8}
+
+
+def test_tuner_configs_are_accepted_by_the_kernels():
+    from flashattn_tile.kernels import decode, prefill
+
+    for kind, kernel in (("decode", decode), ("prefill", prefill)):
+        for cfg in at.build_config_space(kind, 128, 2, 16, smem_limit=1 << 30).candidates:
+            picked = {key: cfg.kernel_dict()[key] for key in kernel.DEFAULT_CONFIG}
+            assert kernel._resolve_config(picked, "sig") == picked
+
+
+def test_default_prefill_config_is_a_candidate_on_a_100_kb_card():
+    from flashattn_tile.kernels.prefill import DEFAULT_CONFIG
+
+    space = at.build_config_space("prefill", 128, 2, smem_limit=101_376)
+    feasible = [{key: c.kernel_dict()[key] for key in DEFAULT_CONFIG} for c in space.feasible()]
+    assert DEFAULT_CONFIG in feasible
+    assert len(feasible) == 30
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA GPU")
+@pytest.mark.parametrize("head_dim", [64, 128])
+def test_prefill_smem_matches_the_compiled_kernel(monkeypatch, head_dim):
+    from flashattn_tile.kernels import prefill
+
+    if not prefill.HAS_TRITON:
+        pytest.skip("needs Triton")
+    kernel, compiled = prefill._fwd_varlen_kernel, []
+
+    class Recorder:
+        def __getitem__(self, grid):
+            return lambda *args, **kwargs: compiled.append(kernel[grid](*args, **kwargs))
+
+    monkeypatch.setattr(prefill, "_fwd_varlen_kernel", Recorder())
+    q = torch.randn(256, 4, head_dim, device="cuda", dtype=torch.float16)
+    offsets = torch.tensor([0, 256], dtype=torch.int32, device="cuda")
+    for block_m, block_n, stages in [(32, 32, 2), (32, 64, 3), (64, 64, 2), (128, 64, 2)]:
+        config = {"BLOCK_M": block_m, "BLOCK_N": block_n, "num_warps": 4, "num_stages": stages}
+        prefill.prefill_attention(q, q, q, offsets, offsets, 256, 256, config=config)
+        assert compiled[-1].metadata.shared == at.prefill_smem_bytes(
+            block_m, block_n, head_dim, 2, stages
+        )
