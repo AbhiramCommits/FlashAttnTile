@@ -34,15 +34,15 @@ PEAK_FP16_SPEC_TFLOPS: dict[tuple[int, int], tuple[float, str]] = {
     (8, 6): (125.0, "NVIDIA A10 datasheet, dense FP16 tensor core, no sparsity"),
     (8, 9): (362.05, "NVIDIA L40S datasheet, dense FP16 tensor core, no sparsity"),
     (9, 0): (989.4, "NVIDIA H100 SXM datasheet, dense FP16 tensor core, no sparsity; "
-                    "SXM variant assumed for compute capability 9.0"),
-    (10, 0): (1650.0, "NVIDIA H200 SXM datasheet, dense FP16 tensor core, no sparsity"),
+                    "the H200 has the same rate; SXM variant assumed for compute capability 9.0"),
 }
 
 # Name-keyed overrides. Compute capability alone is not enough to distinguish a
-# product (8.9 is both the L4 and the L40S, which differ ~12x in tensor-core
+# product (8.9 is both the L4 and the L40S, which differ 3x in tensor-core
 # throughput), so the product name wins when it is known.
 PEAK_FP16_SPEC_TFLOPS_BY_NAME: dict[str, tuple[float, str]] = {
-    "NVIDIA L4": (30.3, "NVIDIA L4 datasheet, dense FP16 tensor core, no sparsity"),
+    # 30.3 TFLOP/s on the same datasheet is the FP32 rate without tensor cores.
+    "NVIDIA L4": (121.0, "NVIDIA L4 datasheet, FP16 tensor core, half the 242 quoted with sparsity"),
 }
 
 # Peak HBM bandwidth by product name (datasheet, not measured). Used only for

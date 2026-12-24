@@ -1,21 +1,18 @@
 FlashAttnTile decode-loop demo
-generated_utc: 2026-10-19T08:55:19.744126+00:00
-torch 2.14.1 | device=cpu | dtype=torch.float32
-GPU: none (CUDA unavailable; reference fallback)
+generated_utc: 2026-12-23T23:54:34.653164+00:00
+torch 2.8.0+cu128 | device=cuda | dtype=torch.float16
+GPU: NVIDIA L4
 custom ops registered: True
 cache: 12 pages x 16 slots, KV heads=2, head_dim=64, prompt_len=24, batch=4, decode_steps=8
-torch.compile: fullgraph=True, backend=inductor, compile+first-call=1966.9 ms
+torch.compile: fullgraph=True, backend=inductor, compile+first-call=2297.0 ms
 
 correctness (compiled custom op vs fp32 reference, same cache state each step)
-  max_abs=0.000e+00  mean_abs=0.000e+00  final_step_max_abs=0.000e+00 (tolerance 1e-06)
+  max_abs=2.441e-04  mean_abs=2.980e-08  final_step_max_abs=3.052e-05 (tolerance 0.02)
 
 timing
   steps=8  tokens=32
-  per-step p50=1.436 ms  p90=2.301 ms  min=0.768 ms  max=2.301 ms
-  total decode time=11.622 ms  tokens/sec=2753.47
+  per-step p50=0.317 ms  p90=0.500 ms  min=0.305 ms  max=0.500 ms
+  total decode time=2.842 ms  tokens/sec=11260.75
   final cache length: 32..32
 
-NOTE: no CUDA device. These are CPU fp32 reference-path timings, not GPU kernel
-throughput. The custom op was still traced and executed under torch.compile.
-
-environment: {"load_average": {"1m": 23.046875, "5m": 61.5322265625, "15m": 45.33203125}, "cpu_count": 8}
+environment: {"load_average": {"1m": 14.79052734375, "5m": 9.15283203125, "15m": 7.3544921875}, "cpu_count": 48}

@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 1,
-    "updated_utc": "2026-10-21T05:11:54.473139+00:00",
+    "updated_utc": "2026-12-23T23:54:04.583743+00:00",
     "note": "Autotuned on NVIDIA L4 with triton.testing.do_bench (warmup=25ms rep=100ms, median, L2 flushed). Winners are keyed by the kernel signature strings in flashattn_tile/kernels/*.py; wrappers read them automatically."
   },
   "configs": {
@@ -9,161 +9,161 @@
       "kind": "prefill",
       "signature": "B1_H32_Hkv8_D128_Lq512_Lk512_c1",
       "config": {
-        "BLOCK_M": 32,
-        "BLOCK_N": 32,
-        "num_warps": 4,
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 8,
         "num_stages": 3,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 0.2685759961605072,
-        "default_ms": 0.2724800109863281
+        "latency_ms": 0.25835199654102325,
+        "default_ms": 0.2759679853916168
       },
-      "recorded_utc": "2026-10-21T05:10:27.156658+00:00"
+      "recorded_utc": "2026-12-23T23:51:54.930452+00:00"
     },
     "prefill:B1_H32_Hkv8_D128_Lq1024_Lk1024_c1": {
       "kind": "prefill",
       "signature": "B1_H32_Hkv8_D128_Lq1024_Lk1024_c1",
       "config": {
-        "BLOCK_M": 32,
+        "BLOCK_M": 128,
         "BLOCK_N": 32,
-        "num_warps": 4,
-        "num_stages": 2,
+        "num_warps": 8,
+        "num_stages": 3,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 0.45046401023864746,
-        "default_ms": 0.4548799991607666
+        "latency_ms": 0.4050559997558594,
+        "default_ms": 0.45715200901031494
       },
-      "recorded_utc": "2026-10-21T05:10:27.733987+00:00"
+      "recorded_utc": "2026-12-23T23:51:58.528244+00:00"
     },
     "prefill:B1_H32_Hkv8_D128_Lq2048_Lk2048_c1": {
       "kind": "prefill",
       "signature": "B1_H32_Hkv8_D128_Lq2048_Lk2048_c1",
       "config": {
-        "BLOCK_M": 32,
-        "BLOCK_N": 32,
-        "num_warps": 4,
-        "num_stages": 2,
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 8,
+        "num_stages": 3,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 1.2199520468711853,
-        "default_ms": 1.2004159688949585
+        "latency_ms": 0.9201279878616333,
+        "default_ms": 1.251471996307373
       },
-      "recorded_utc": "2026-10-21T05:10:28.370892+00:00"
+      "recorded_utc": "2026-12-23T23:52:02.474378+00:00"
     },
     "prefill:B1_H32_Hkv8_D128_Lq4096_Lk4096_c1": {
       "kind": "prefill",
       "signature": "B1_H32_Hkv8_D128_Lq4096_Lk4096_c1",
       "config": {
-        "BLOCK_M": 32,
-        "BLOCK_N": 32,
-        "num_warps": 4,
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 8,
         "num_stages": 2,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 4.726175785064697,
-        "default_ms": 4.439040184020996
+        "latency_ms": 3.213792085647583,
+        "default_ms": 4.483567953109741
       },
-      "recorded_utc": "2026-10-21T05:10:29.135582+00:00"
+      "recorded_utc": "2026-12-23T23:52:07.228628+00:00"
     },
     "prefill:B1_H32_Hkv8_D128_Lq8192_Lk8192_c1": {
       "kind": "prefill",
       "signature": "B1_H32_Hkv8_D128_Lq8192_Lk8192_c1",
       "config": {
-        "BLOCK_M": 32,
-        "BLOCK_N": 32,
-        "num_warps": 4,
-        "num_stages": 2,
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 8,
+        "num_stages": 3,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 17.368480682373047,
-        "default_ms": 16.684064865112305
+        "latency_ms": 11.737248420715332,
+        "default_ms": 17.11622428894043
       },
-      "recorded_utc": "2026-10-21T05:10:30.356254+00:00"
+      "recorded_utc": "2026-12-23T23:52:14.294116+00:00"
     },
     "prefill:B1_H8_Hkv2_D128_Lq2048_Lk2048_c1": {
       "kind": "prefill",
       "signature": "B1_H8_Hkv2_D128_Lq2048_Lk2048_c1",
       "config": {
-        "BLOCK_M": 32,
-        "BLOCK_N": 32,
-        "num_warps": 4,
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 8,
         "num_stages": 2,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 0.45612800121307373,
-        "default_ms": 0.47734400629997253
+        "latency_ms": 0.412992000579834,
+        "default_ms": 0.47755199670791626
       },
-      "recorded_utc": "2026-10-21T05:10:30.930602+00:00"
+      "recorded_utc": "2026-12-23T23:52:17.928265+00:00"
     },
     "prefill:B1_H16_Hkv4_D128_Lq2048_Lk2048_c1": {
       "kind": "prefill",
       "signature": "B1_H16_Hkv4_D128_Lq2048_Lk2048_c1",
       "config": {
-        "BLOCK_M": 32,
-        "BLOCK_N": 32,
-        "num_warps": 4,
-        "num_stages": 2,
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 8,
+        "num_stages": 3,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 0.7007039785385132,
-        "default_ms": 0.6909760236740112
+        "latency_ms": 0.6109600067138672,
+        "default_ms": 0.7238880097866058
       },
-      "recorded_utc": "2026-10-21T05:10:31.530954+00:00"
+      "recorded_utc": "2026-12-23T23:52:21.660272+00:00"
     },
     "prefill:B1_H64_Hkv16_D128_Lq2048_Lk2048_c1": {
       "kind": "prefill",
       "signature": "B1_H64_Hkv16_D128_Lq2048_Lk2048_c1",
       "config": {
-        "BLOCK_M": 32,
-        "BLOCK_N": 32,
-        "num_warps": 4,
-        "num_stages": 2,
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 8,
+        "num_stages": 3,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 2.494223952293396,
-        "default_ms": 2.3963359594345093
+        "latency_ms": 1.7651519775390625,
+        "default_ms": 2.430783987045288
       },
-      "recorded_utc": "2026-10-21T05:10:32.242137+00:00"
+      "recorded_utc": "2026-12-23T23:52:25.929983+00:00"
     },
     "prefill:B1_H32_Hkv32_D128_Lq2048_Lk2048_c1": {
       "kind": "prefill",
       "signature": "B1_H32_Hkv32_D128_Lq2048_Lk2048_c1",
       "config": {
-        "BLOCK_M": 32,
-        "BLOCK_N": 32,
-        "num_warps": 4,
-        "num_stages": 2,
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 8,
+        "num_stages": 3,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 1.2238240242004395,
-        "default_ms": 1.2842880487442017
+        "latency_ms": 0.9188799858093262,
+        "default_ms": 1.290112018585205
       },
-      "recorded_utc": "2026-10-21T05:10:33.733972+00:00"
+      "recorded_utc": "2026-12-23T23:52:39.536577+00:00"
     },
     "prefill:B1_H32_Hkv1_D128_Lq2048_Lk2048_c1": {
       "kind": "prefill",
       "signature": "B1_H32_Hkv1_D128_Lq2048_Lk2048_c1",
       "config": {
-        "BLOCK_M": 32,
-        "BLOCK_N": 32,
-        "num_warps": 4,
-        "num_stages": 2,
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 8,
+        "num_stages": 3,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 1.163312017917633,
-        "default_ms": 1.2262400388717651
+        "latency_ms": 0.894976019859314,
+        "default_ms": 1.2610559463500977
       },
-      "recorded_utc": "2026-10-21T05:10:35.236498+00:00"
+      "recorded_utc": "2026-12-23T23:52:54.678191+00:00"
     },
     "decode:B1_H32_Hkv8_D128_P16_L128_sk1": {
       "kind": "decode",
@@ -172,14 +172,14 @@
         "BLOCK_M": 1,
         "BLOCK_N": 16,
         "num_warps": 4,
-        "num_stages": 2,
+        "num_stages": 3,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 0.18041600286960602,
-        "default_ms": 0.18433599919080734
+        "latency_ms": 0.18758400529623032,
+        "default_ms": 0.18964800238609314
       },
-      "recorded_utc": "2026-10-21T05:10:38.658672+00:00"
+      "recorded_utc": "2026-12-23T23:52:56.632205+00:00"
     },
     "decode:B1_H32_Hkv8_D128_P16_L1024_sk1": {
       "kind": "decode",
@@ -188,14 +188,14 @@
         "BLOCK_M": 1,
         "BLOCK_N": 16,
         "num_warps": 4,
-        "num_stages": 3,
+        "num_stages": 2,
         "split_k": 8
       },
       "metrics": {
-        "latency_ms": 0.2274560034275055,
-        "default_ms": 0.2913919985294342
+        "latency_ms": 0.23123200237751007,
+        "default_ms": 0.29721599817276
       },
-      "recorded_utc": "2026-10-21T05:10:42.400393+00:00"
+      "recorded_utc": "2026-12-23T23:52:58.560660+00:00"
     },
     "decode:B1_H32_Hkv8_D128_P16_L4096_sk1": {
       "kind": "decode",
@@ -208,10 +208,10 @@
         "split_k": 8
       },
       "metrics": {
-        "latency_ms": 0.32600000500679016,
-        "default_ms": 0.6059040129184723
+        "latency_ms": 0.33212798833847046,
+        "default_ms": 0.6034719944000244
       },
-      "recorded_utc": "2026-10-21T05:10:44.346787+00:00"
+      "recorded_utc": "2026-12-23T23:53:00.532514+00:00"
     },
     "decode:B1_H32_Hkv8_D128_P16_L16384_sk1": {
       "kind": "decode",
@@ -224,10 +224,10 @@
         "split_k": 8
       },
       "metrics": {
-        "latency_ms": 0.7247359752655029,
-        "default_ms": 1.8755199909210205
+        "latency_ms": 0.7873920202255249,
+        "default_ms": 1.9550560116767883
       },
-      "recorded_utc": "2026-10-21T05:10:46.487648+00:00"
+      "recorded_utc": "2026-12-23T23:53:02.702159+00:00"
     },
     "decode:B8_H32_Hkv8_D128_P16_L128_sk1": {
       "kind": "decode",
@@ -236,14 +236,14 @@
         "BLOCK_M": 1,
         "BLOCK_N": 16,
         "num_warps": 4,
-        "num_stages": 2,
+        "num_stages": 3,
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 0.20364799350500107,
-        "default_ms": 0.20451200008392334
+        "latency_ms": 0.20710399746894836,
+        "default_ms": 0.2794240117073059
       },
-      "recorded_utc": "2026-10-21T05:10:48.367165+00:00"
+      "recorded_utc": "2026-12-23T23:53:04.629250+00:00"
     },
     "decode:B8_H32_Hkv8_D128_P16_L1024_sk1": {
       "kind": "decode",
@@ -253,13 +253,13 @@
         "BLOCK_N": 16,
         "num_warps": 4,
         "num_stages": 2,
-        "split_k": 8
+        "split_k": 2
       },
       "metrics": {
-        "latency_ms": 0.40726399421691895,
-        "default_ms": 0.4278720021247864
+        "latency_ms": 0.4152640104293823,
+        "default_ms": 0.4807039946317673
       },
-      "recorded_utc": "2026-10-21T05:10:50.324011+00:00"
+      "recorded_utc": "2026-12-23T23:53:06.627831+00:00"
     },
     "decode:B8_H32_Hkv8_D128_P16_L4096_sk1": {
       "kind": "decode",
@@ -269,13 +269,13 @@
         "BLOCK_N": 16,
         "num_warps": 4,
         "num_stages": 2,
-        "split_k": 4
+        "split_k": 8
       },
       "metrics": {
-        "latency_ms": 1.1429120302200317,
-        "default_ms": 1.2283680438995361
+        "latency_ms": 1.1631680130958557,
+        "default_ms": 1.2360320091247559
       },
-      "recorded_utc": "2026-10-21T05:10:52.512630+00:00"
+      "recorded_utc": "2026-12-23T23:53:08.830033+00:00"
     },
     "decode:B8_H32_Hkv8_D128_P16_L16384_sk1": {
       "kind": "decode",
@@ -288,10 +288,10 @@
         "split_k": 8
       },
       "metrics": {
-        "latency_ms": 4.416655778884888,
-        "default_ms": 5.225008010864258
+        "latency_ms": 4.5194079875946045,
+        "default_ms": 5.35260796546936
       },
-      "recorded_utc": "2026-10-21T05:10:55.202125+00:00"
+      "recorded_utc": "2026-12-23T23:53:11.540968+00:00"
     },
     "decode:B32_H32_Hkv8_D128_P16_L128_sk1": {
       "kind": "decode",
@@ -304,10 +304,10 @@
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 0.28113599121570587,
-        "default_ms": 0.28219200670719147
+        "latency_ms": 0.29046401381492615,
+        "default_ms": 0.2898240089416504
       },
-      "recorded_utc": "2026-10-21T05:10:57.115517+00:00"
+      "recorded_utc": "2026-12-23T23:53:13.476500+00:00"
     },
     "decode:B32_H32_Hkv8_D128_P16_L1024_sk1": {
       "kind": "decode",
@@ -317,13 +317,13 @@
         "BLOCK_N": 16,
         "num_warps": 4,
         "num_stages": 2,
-        "split_k": 4
+        "split_k": 1
       },
       "metrics": {
-        "latency_ms": 1.134719967842102,
-        "default_ms": 1.1254080533981323
+        "latency_ms": 1.1679359674453735,
+        "default_ms": 1.1302080154418945
       },
-      "recorded_utc": "2026-10-21T05:10:59.290614+00:00"
+      "recorded_utc": "2026-12-23T23:53:15.669517+00:00"
     },
     "decode:B32_H32_Hkv8_D128_P16_L4096_sk1": {
       "kind": "decode",
@@ -333,13 +333,13 @@
         "BLOCK_N": 16,
         "num_warps": 4,
         "num_stages": 3,
-        "split_k": 4
+        "split_k": 8
       },
       "metrics": {
-        "latency_ms": 4.37388801574707,
-        "default_ms": 5.256288051605225
+        "latency_ms": 4.463680028915405,
+        "default_ms": 5.035200119018555
       },
-      "recorded_utc": "2026-10-21T05:11:01.950904+00:00"
+      "recorded_utc": "2026-12-23T23:53:18.387276+00:00"
     },
     "decode:B32_H32_Hkv8_D128_P16_L16384_sk1": {
       "kind": "decode",
@@ -348,14 +348,14 @@
         "BLOCK_M": 1,
         "BLOCK_N": 16,
         "num_warps": 4,
-        "num_stages": 3,
+        "num_stages": 2,
         "split_k": 8
       },
       "metrics": {
-        "latency_ms": 17.999296188354492,
-        "default_ms": 22.54036808013916
+        "latency_ms": 18.135135650634766,
+        "default_ms": 22.457664489746094
       },
-      "recorded_utc": "2026-10-21T05:11:06.620870+00:00"
+      "recorded_utc": "2026-12-23T23:53:23.083256+00:00"
     },
     "decode:B128_H32_Hkv8_D128_P16_L128_sk1": {
       "kind": "decode",
@@ -368,10 +368,10 @@
         "split_k": 1
       },
       "metrics": {
-        "latency_ms": 0.620959997177124,
-        "default_ms": 0.6250880062580109
+        "latency_ms": 0.624351978302002,
+        "default_ms": 0.6148480176925659
       },
-      "recorded_utc": "2026-10-21T05:11:08.666312+00:00"
+      "recorded_utc": "2026-12-23T23:53:25.159236+00:00"
     },
     "decode:B128_H32_Hkv8_D128_P16_L1024_sk1": {
       "kind": "decode",
@@ -381,13 +381,13 @@
         "BLOCK_N": 16,
         "num_warps": 4,
         "num_stages": 3,
-        "split_k": 2
+        "split_k": 4
       },
       "metrics": {
-        "latency_ms": 4.454847812652588,
-        "default_ms": 5.348896026611328
+        "latency_ms": 4.450960159301758,
+        "default_ms": 5.328144073486328
       },
-      "recorded_utc": "2026-10-21T05:11:11.335189+00:00"
+      "recorded_utc": "2026-12-23T23:53:27.882232+00:00"
     },
     "decode:B128_H32_Hkv8_D128_P16_L4096_sk1": {
       "kind": "decode",
@@ -400,10 +400,10 @@
         "split_k": 8
       },
       "metrics": {
-        "latency_ms": 18.57916831970215,
-        "default_ms": 29.4385929107666
+        "latency_ms": 18.664127349853516,
+        "default_ms": 30.046527862548828
       },
-      "recorded_utc": "2026-10-21T05:11:16.386651+00:00"
+      "recorded_utc": "2026-12-23T23:53:32.939373+00:00"
     },
     "decode:B128_H32_Hkv8_D128_P16_L16384_sk1": {
       "kind": "decode",
@@ -416,10 +416,10 @@
         "split_k": 8
       },
       "metrics": {
-        "latency_ms": 86.50975799560547,
-        "default_ms": 124.9012451171875
+        "latency_ms": 91.31510162353516,
+        "default_ms": 126.89212799072266
       },
-      "recorded_utc": "2026-10-21T05:11:34.718727+00:00"
+      "recorded_utc": "2026-12-23T23:53:51.126440+00:00"
     },
     "decode:B32_H32_Hkv8_D128_P8_L4096_sk1": {
       "kind": "decode",
@@ -432,10 +432,10 @@
         "split_k": 4
       },
       "metrics": {
-        "latency_ms": 6.930784225463867,
-        "default_ms": 7.978192090988159
+        "latency_ms": 6.884239912033081,
+        "default_ms": 8.029855728149414
       },
-      "recorded_utc": "2026-10-21T05:11:39.555721+00:00"
+      "recorded_utc": "2026-12-23T23:53:54.154879+00:00"
     },
     "decode:B32_H32_Hkv8_D128_P32_L4096_sk1": {
       "kind": "decode",
@@ -444,14 +444,14 @@
         "BLOCK_M": 1,
         "BLOCK_N": 32,
         "num_warps": 4,
-        "num_stages": 3,
+        "num_stages": 2,
         "split_k": 8
       },
       "metrics": {
-        "latency_ms": 3.069119930267334,
-        "default_ms": 3.485439896583557
+        "latency_ms": 3.124959945678711,
+        "default_ms": 3.768623948097229
       },
-      "recorded_utc": "2026-10-21T05:11:44.100832+00:00"
+      "recorded_utc": "2026-12-23T23:53:56.690979+00:00"
     },
     "decode:B32_H32_Hkv8_D128_P64_L4096_sk1": {
       "kind": "decode",
@@ -464,10 +464,10 @@
         "split_k": 8
       },
       "metrics": {
-        "latency_ms": 2.603775978088379,
-        "default_ms": 3.565168023109436
+        "latency_ms": 2.6722079515457153,
+        "default_ms": 3.571199893951416
       },
-      "recorded_utc": "2026-10-21T05:11:49.088077+00:00"
+      "recorded_utc": "2026-12-23T23:53:59.144193+00:00"
     },
     "decode:B32_H8_Hkv2_D128_P16_L4096_sk1": {
       "kind": "decode",
@@ -477,13 +477,13 @@
         "BLOCK_N": 16,
         "num_warps": 4,
         "num_stages": 2,
-        "split_k": 8
+        "split_k": 4
       },
       "metrics": {
-        "latency_ms": 1.1667520403862,
-        "default_ms": 1.3283519744873047
+        "latency_ms": 1.1869120001792908,
+        "default_ms": 1.2598719596862793
       },
-      "recorded_utc": "2026-10-21T05:11:51.248416+00:00"
+      "recorded_utc": "2026-12-23T23:54:01.340952+00:00"
     },
     "decode:B32_H64_Hkv16_D128_P16_L4096_sk1": {
       "kind": "decode",
@@ -493,13 +493,13 @@
         "BLOCK_N": 16,
         "num_warps": 4,
         "num_stages": 3,
-        "split_k": 4
+        "split_k": 8
       },
       "metrics": {
-        "latency_ms": 9.110079765319824,
-        "default_ms": 11.145343780517578
+        "latency_ms": 8.987760066986084,
+        "default_ms": 10.435376167297363
       },
-      "recorded_utc": "2026-10-21T05:11:54.473124+00:00"
+      "recorded_utc": "2026-12-23T23:54:04.583728+00:00"
     }
   }
 }

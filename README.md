@@ -1,90 +1,93 @@
 # FlashAttnTile
 
-Fused paged-attention kernels for LLM inference, written in Triton with an optional CUDA C++ reference path. It implements varlen prefill (online softmax, GQA/MQA, causal masking) and single-query paged decode (page-table indirection, split-K with a log-sum-exp reduction, INT8/FP8 KV cache), exposed as `torch.library` custom ops and benchmarked against PyTorch SDPA. The numbers below come from `results/` and were measured on an NVIDIA L4.
+Paged-attention kernels for LLM inference, written in Triton, with a small CUDA C++ version for reference.
+Prefill handles variable-length batches, GQA/MQA and causal masks. Decode reads a paged KV cache directly, can split long
+contexts across programs, and supports INT8/FP8 caches. Both are available as PyTorch custom ops.
 
-## Environment
-
-NVIDIA L4 (compute 8.9, 58 SMs, 22 GiB, 300 GB/s HBM spec, 30.3 TFLOP/s FP16 spec) · torch 2.8.0+cu128 · triton 3.4.0 — full probe in `results/env.json`.
+Measured on one NVIDIA L4 (121 TFLOP/s FP16 and 300 GB/s by the data sheet) with PyTorch 2.8 and Triton 3.4.
 
 ## Results
 
-### Prefill vs SDPA (flash backend)
+FlashAttention-2 is faster than these kernels at every size I measured. The gap is smallest for long prompts and large
+cache pages. Decode beats PyTorch's `scaled_dot_product_attention` (SDPA) once there is enough work per call.
 
-fp16, batch 1, 32 query heads / 8 KV heads (GQA=4), head_dim 128, causal. "Ours" is the Triton varlen kernel; SDPA is `scaled_dot_product_attention` on the flash backend with K/V expanded for GQA. Source: `results/benchmark_prefill_gpu.csv`.
+All runs use fp16, 32 query heads, 8 KV heads and head size 128. Times are medians with the L2 cache flushed. SDPA has no
+GQA support, so it gets K/V copied out to 32 heads.
 
-| seq_len | ours TFLOP/s | SDPA TFLOP/s | ours / SDPA |
+### Prefill, batch 1 (TFLOP/s)
+
+| Tokens | This repo | SDPA | FlashAttention-2 | This repo, % of peak | vs SDPA | vs FlashAttention-2 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 512 | 8.1 | 21.6 | 27.7 | 7% | 0.37x | 0.29x |
+| 2048 | 37.7 | 51.1 | 58.5 | 31% | 0.74x | 0.64x |
+| 8192 | 47.5 | 52.4 | 56.1 | 39% | 0.91x | 0.85x |
+
+### Decode, one new token, 16-token pages
+
+| Batch | Context | This repo (ms) | SDPA (ms) | FlashAttention-2 (ms) | This repo (GB/s) | % of peak | vs SDPA | vs FlashAttention-2 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1024 | 0.25 | 0.10 | 0.04 | 17 | 6% | 0.40x | 0.15x |
+| 1 | 16384 | 0.75 | 1.17 | 0.38 | 89 | 30% | 1.56x | 0.50x |
+| 8 | 16384 | 4.70 | 9.50 | 2.29 | 114 | 38% | 2.02x | 0.49x |
+| 32 | 16384 | 18.10 | 33.38 | 9.75 | 119 | 40% | 1.84x | 0.54x |
+| 128 | 4096 | 19.64 | 32.95 | 8.76 | 109 | 36% | 1.68x | 0.45x |
+
+SDPA and FlashAttention-2 read a contiguous cache here, and copying the pages into one is not included in their times.
+
+Page size matters most. At batch 32 and 4096 tokens:
+
+| Page size | GB/s | % of peak | vs FlashAttention-2 |
 |---:|---:|---:|---:|
-| 512   | 6.4  | 21.6 | 0.30× |
-| 1024  | 16.7 | 39.5 | 0.42× |
-| 2048  | 27.6 | 54.7 | 0.50× |
-| 4096  | 31.1 | 52.4 | 0.59× |
-| 8192  | 32.5 | 51.8 | 0.63× |
+| 8 | 77 | 26% | 0.36x |
+| 16 | 119 | 40% | 0.55x |
+| 32 | 167 | 56% | 0.78x |
+| 64 | 194 | 65% | 0.90x |
 
-The kernel saturates near the FP32-accumulate tensor-core ceiling (~30 TFLOP/s); SDPA flash runs 1.6–3.3× faster because it uses FP16 accumulation (≈60 TFLOP/s). bf16 tracks fp16 closely (same table in the CSV).
+### Tuning
 
-### Decode bandwidth
+`scripts/autotune_gpu.py` tries every launch setting that fits in shared memory, for 31 shapes. Compared with the default
+settings, prefill gained 1.07x to 1.46x (geometric mean 1.29x), mostly from 128-row blocks and 8 warps. Decode gained up to 2.48x
+(1.24x), mostly from splitting long contexts at batch 1.
 
-fp16, 32 query heads / 8 KV heads (GQA=4), head_dim 128, page_size 16. "% peak" is against the 300 GB/s HBM spec. Source: `results/benchmark_decode_gpu.csv`.
+The other shapes, bf16 and CUDA C++ times are in `results/benchmark_*_gpu.csv`, `results/bench_*.csv` and `results/autotune_gpu.csv`.
 
-| batch | ctx | ours GB/s | % peak | vs SDPA |
-|---:|---:|---:|---:|---:|
-| 1   | 128   | 2.2   | 0.7%  | 0.08× |
-| 1   | 1024  | 11.7  | 3.9%  | 0.28× |
-| 1   | 4096  | 25.2  | 8.4%  | 0.55× |
-| 1   | 16384 | 34.5  | 11.5% | 0.60× |
-| 8   | 128   | 15.8  | 5.3%  | 0.37× |
-| 8   | 1024  | 69.3  | 23.1% | 1.43× |
-| 8   | 4096  | 105.7 | 35.2% | 1.89× |
-| 8   | 16384 | 103.0 | 34.3% | 1.85× |
-| 32  | 128   | 49.1  | 16.4% | 1.03× |
-| 32  | 1024  | 115.5 | 38.5% | 1.88× |
-| 32  | 4096  | 108.5 | 36.2% | 1.67× |
-| 32  | 16384 | 93.1  | 31.0% | 1.44× |
-| 128 | 128   | 90.7  | 30.2% | 1.55× |
-| 128 | 1024  | 106.1 | 35.4% | 1.64× |
-| 128 | 4096  | 73.3  | 24.4% | 1.20× |
-| 128 | 16384 | 68.1  | 22.7% | — (SDPA OOM) |
+## Validated and not validated
 
-Best decode is 148 GB/s (49% of peak) at page_size 32/64. Loses to SDPA at batch 1 (few blocks on 58 SMs) and wins at batch ≥ 8 with long context, because it never materializes SDPA's 4×-expanded K/V. Larger pages help: page_size 8 → 22.5%, 16 → 35.5%, 32 → 49.3% of peak.
+Validated on the L4 (216 tests, `results/tests.txt`):
 
-### Autotuning
-
-`scripts/autotune_gpu.py` tuned 31 shapes. Prefill gain was ~1.0× (0.94–1.05×) — tile size is irrelevant at the FP32-accumulate ceiling. Decode gain was up to 2.59× (batch 1, ctx 16384, `split_k=8`), 1.24× geomean. Winners are in `flashattn_tile/tuned_configs.json`; per-shape rows in `results/autotune_gpu.csv`.
-
-## Validated vs not validated
-
-Validated on an NVIDIA L4:
-
-- Triton prefill, decode and quantised kernels match the fp32 reference and SDPA across fp16/bf16, head_dim 64/128, MHA/GQA/MQA, causal on/off, odd sequence lengths, page sizes 16/32 and mixed varlen batches (`tests/`).
-- The CUDA C++ baseline (`csrc/`) builds with nvcc and matches Triton and the reference to ≤2e-5 (`tests/test_decode.py::test_native_decode_matches_triton_and_reference`).
-- The FP8 quantised decode kernel compiles and runs (the masked-load `other=0` fill was fixed).
+- Prefill, decode and quantized kernels match an fp32 reference across fp16/bf16, MHA/GQA/MQA, causal on and off, odd lengths and mixed batches.
+- The CUDA C++ kernel compiles and matches the Triton one. It is a readable reference: about 2x slower at large batches.
+- The decode loop runs under `torch.compile(fullgraph=True)`.
 
 Not validated:
 
-- No `ncu` hardware-counter profile — the container exposes no `/dev/nvidia-caps`, so `ncu` returns `ERR_NVGPUCTRPERM`.
-- No FlashAttention-2 (`flash_attn`) or vLLM baseline — neither installs cleanly for torch 2.8/cu128 in this container.
-- No backward pass, no multi-token decode, no end-to-end serving integration.
+- Hardware counters. RunPod denies access to them, so `ncu` fails with `ERR_NVGPUCTRPERM` and there is no stall or occupancy data.
+- vLLM, or any end-to-end serving.
+- Any GPU other than the L4.
 
 ## How to run
 
 ```bash
 pip install -e ".[dev]"
-python scripts/probe_env.py        # results/env.json
-pytest -q                          # 210 tests; GPU tests skip without CUDA/Triton
-python scripts/benchmark_gpu.py    # results/benchmark_{prefill,decode}_gpu.csv + PNG plots
+pytest -q                          # GPU tests skip without CUDA, Triton or nvcc
 python scripts/autotune_gpu.py     # writes flashattn_tile/tuned_configs.json
+python scripts/benchmark_gpu.py    # tables above; add `flash-attn` for that column
+python scripts/benchmark.py --mode both
 ```
 
 ## Limitations
 
-- Inference only; no backward pass.
-- Decode assumes one query per sequence.
-- FP8/INT8 scales are per `(page, KV-head)`; no per-token or per-channel scales.
-- The CUDA C++ baseline is intentionally simple: one block per `(batch, head)`, `page_size ≤ 32`, `head_dim ∈ {64,128}`.
-- The backend is a vLLM-shaped shim, not a vLLM plugin.
+- Inference only, and one new token per sequence in decode.
+- Tuned settings are stored per shape for the L4. Other shapes use the defaults.
+
+Design notes are in `docs/kernel_design.md`.
 
 ## What I learned
 
-- Prefill is compute-bound at the FP32-accumulate tensor-core rate; the gap to SDPA flash is a precision tradeoff (FP16 vs FP32 accumulation), not a correctness bug, so closing it means giving up numerical headroom.
-- Decode is won by scheduling, not tiling: split-K (up to 2.6×) and reading each K/V page once per GQA group matter far more than any launch-parameter sweep, and the naive grouped kernel only paid off at high batch.
-- Autotuning the obvious knob (prefill tile size) changed almost nothing, while the non-obvious knob (decode split-K) changed everything — profile first, then tune.
+- My tuner was hiding my best settings. It overestimated shared memory and threw out 32 of 36 prefill settings, so I had
+  concluded that block size didn't matter. With the right estimate, prefill got up to 1.46x faster.
+- A small cost on every call can ruin a benchmark. My kernels re-read their settings file on each call, which made short decodes
+  look more than 30 times slower on a network drive.
+- A strong baseline changed my conclusion. Beating SDPA at decode looked good until I added FlashAttention-2, which was faster everywhere.
+- For decode, how the cache is laid out mattered more than how the kernel is launched. Going from 8-token to 64-token pages gave
+  2.5x the bandwidth.

@@ -23,6 +23,7 @@ import torch
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 TUNED_CONFIGS_PATH = PACKAGE_DIR / "tuned_configs.json"
+_STORE_CACHE: dict[Path, dict] = {}
 
 
 # ---------------------------------------------------------------------------
@@ -142,15 +143,16 @@ class TuneConfig:
 
 def prefill_smem_bytes(block_m: int, block_n: int, head_dim: int, elem_bytes: int,
                        num_stages: int) -> int:
-    """Shared-memory estimate for the streaming prefill kernel.
+    """Shared memory of the streaming prefill kernel, as Triton 3.4 compiles it.
 
-    Q tile + pipelined K/V tiles + fp32 score tile + fp32 output accumulator.
-    The estimate is conservative (it ignores register-resident pieces).
+    One Q tile, ``num_stages - 1`` buffered K/V tiles, and a half-precision score tile
+    when ``block_m < head_dim``. ``tests/test_autotune.py`` compares this with the
+    compiled kernels on a GPU.
     """
-    per_stage = (block_m * head_dim + 2 * block_n * head_dim) * elem_bytes
-    scores = block_m * block_n * 4
-    accumulator = block_m * head_dim * 4
-    return int(num_stages * per_stage + scores + accumulator)
+    q_tile = block_m * head_dim * elem_bytes
+    kv_tiles = (num_stages - 1) * 2 * block_n * head_dim * elem_bytes
+    scores = block_m * block_n * elem_bytes if block_m < head_dim else 0
+    return int(q_tile + kv_tiles + scores)
 
 
 def decode_smem_bytes(page_size: int, head_dim: int, elem_bytes: int,
@@ -386,6 +388,11 @@ def _load_store(path: Path | None = None) -> dict:
     return data
 
 
+def _write_store(data: dict) -> None:
+    TUNED_CONFIGS_PATH.write_text(json.dumps(data, indent=2) + "\n")
+    _STORE_CACHE.pop(TUNED_CONFIGS_PATH, None)
+
+
 def save_best(kind: str, signature: str, config: dict, metrics: dict | None = None) -> None:
     """Persist the winning config for one problem shape."""
     data = _load_store()
@@ -397,18 +404,27 @@ def save_best(kind: str, signature: str, config: dict, metrics: dict | None = No
         "recorded_utc": datetime.now(timezone.utc).isoformat(),
     }
     data["_meta"]["updated_utc"] = datetime.now(timezone.utc).isoformat()
-    TUNED_CONFIGS_PATH.write_text(json.dumps(data, indent=2) + "\n")
+    _write_store(data)
 
 
 def best_config(kind: str, signature: str, path: Path | None = None) -> dict | None:
-    """Look up a persisted winning config; ``None`` when nothing was tuned."""
-    entry = _load_store(path)["configs"].get(f"{kind}:{signature}")
-    return entry["config"] if entry else None
+    """Look up a persisted winning config; ``None`` when nothing was tuned.
+
+    The kernel wrappers call this on every launch, so the file is read once per process.
+    Edits made by another process are seen after a restart.
+    """
+    path = path or TUNED_CONFIGS_PATH
+    if path not in _STORE_CACHE:
+        _STORE_CACHE[path] = _load_store(path)
+    entry = _STORE_CACHE[path]["configs"].get(f"{kind}:{signature}")
+    return dict(entry["config"]) if entry else None
 
 
 def initialize_store(note: str) -> None:
-    """Create/refresh the tuned-config store with an explanatory meta block."""
+    """Record why the store is empty. A store that already holds configs is left alone."""
     data = _load_store()
+    if data["configs"]:
+        return
     data["_meta"].update(
         {
             "schema_version": 1,
@@ -416,4 +432,4 @@ def initialize_store(note: str) -> None:
             "note": note,
         }
     )
-    TUNED_CONFIGS_PATH.write_text(json.dumps(data, indent=2) + "\n")
+    _write_store(data)
