@@ -2,10 +2,10 @@
 
 | Phase | Status |
 | --- | --- |
-| Run the Triton kernels on a GPU | Done. 216 tests pass on an NVIDIA L4 |
+| Run the Triton kernels on a GPU | Done. 234 tests pass on an NVIDIA L4 |
 | Strong baselines | Done. SDPA and FlashAttention-2, with % of peak. vLLM was not run |
-| Autotune | Done. 31 shapes, geometric mean gain 1.29x for prefill and 1.24x for decode |
-| Profile decode with `ncu` | Blocked. RunPod denies the hardware counters (`ERR_NVGPUCTRPERM`) |
+| Autotune | Done. 31 shapes, geometric mean gain 1.25x for prefill and 1.65x for decode |
+| Profile decode with `ncu` | Done on a Google Cloud L4. Fixing repeated page reads made decode up to 2.7x faster |
 | CUDA C++ path | Done. Builds with nvcc and matches Triton |
 | Restructure the README | Done |
 

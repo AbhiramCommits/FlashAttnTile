@@ -108,7 +108,7 @@ def autotune_decode(sig, batch, ctx, heads, kv_heads, page_size):
     def run(cfg):
         return decode.paged_decode_attention(
             q, cache,
-            config={kk: cfg[kk] for kk in ("split_k", "num_warps", "num_stages")},
+            config={kk: cfg[kk] for kk in decode.DEFAULT_CONFIG},
         )
 
     default_ms = bench(lambda: run(decode.DEFAULT_CONFIG))

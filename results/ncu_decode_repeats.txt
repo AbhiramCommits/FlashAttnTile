@@ -1,0 +1,10 @@
+pages_per_step num_warps kernel_ms dram_pct_of_peak dram_gb_read l2_hit_pct warp_occupancy_pct top_warp_states
+1 4 16.069312 92.61 4.46 51.0 73.65 [('long_scoreboard', 43.9), ('mio_throttle', 17.1), ('barrier', 17.1), ('short_scoreboard', 15.5)]
+1 4 16.006272 92.43 4.43 51.5 72.74 [('long_scoreboard', 45.1), ('barrier', 16.7), ('mio_throttle', 16.5), ('short_scoreboard', 15.2)]
+1 4 15.984576 92.7 4.44 52.66 73.02 [('long_scoreboard', 42.9), ('mio_throttle', 17.9), ('barrier', 17.1), ('short_scoreboard', 15.6)]
+1 2 10.769504 85.02 2.74 71.86 54.82 [('long_scoreboard', 74.6), ('barrier', 6.5), ('short_scoreboard', 6.0), ('wait', 5.7)]
+1 2 10.762752 85.08 2.74 72.06 53.96 [('long_scoreboard', 75.1), ('barrier', 6.3), ('short_scoreboard', 6.0), ('wait', 5.6)]
+1 2 10.837568 84.75 2.75 72.13 53.67 [('long_scoreboard', 75.0), ('barrier', 6.3), ('short_scoreboard', 5.9), ('wait', 5.6)]
+2 2 9.61744 95.66 2.76 71.68 40.57 [('long_scoreboard', 80.6), ('wait', 5.7), ('selected', 4.5), ('barrier', 4.1)]
+2 2 9.586464 96.12 2.76 71.76 40.86 [('long_scoreboard', 80.7), ('wait', 5.7), ('selected', 4.5), ('barrier', 4.0)]
+2 2 9.656416 95.45 2.76 71.86 40.84 [('long_scoreboard', 80.8), ('wait', 5.7), ('selected', 4.5), ('barrier', 3.9)]

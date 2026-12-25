@@ -130,6 +130,7 @@ class TuneConfig:
     num_stages: int
     split_k: int
     smem_bytes: int
+    pages_per_step: int = 1
 
     def kernel_dict(self) -> dict:
         return {
@@ -138,6 +139,7 @@ class TuneConfig:
             "num_warps": self.num_warps,
             "num_stages": self.num_stages,
             "split_k": self.split_k,
+            "pages_per_step": self.pages_per_step,
         }
 
 
@@ -156,10 +158,11 @@ def prefill_smem_bytes(block_m: int, block_n: int, head_dim: int, elem_bytes: in
 
 
 def decode_smem_bytes(page_size: int, head_dim: int, elem_bytes: int,
-                      num_stages: int) -> int:
-    """Shared-memory estimate for the paged decode kernel (one page per tile)."""
-    per_stage = 2 * page_size * head_dim * elem_bytes
-    scores = page_size * 4
+                      num_stages: int, pages_per_step: int = 1) -> int:
+    """Shared-memory estimate for the paged decode kernel."""
+    rows = page_size * pages_per_step
+    per_stage = 2 * rows * head_dim * elem_bytes
+    scores = rows * 4
     return int(num_stages * per_stage + scores)
 
 
@@ -207,13 +210,17 @@ def build_config_space(
     smem_limit: int | None = None,
     block_m_choices=(32, 64, 128),
     block_n_choices=(32, 64, 128),
-    num_warps_choices=(4, 8),
+    num_warps_choices=None,
     num_stages_choices=(2, 3),
     split_k_choices=(1, 2, 4, 8),
+    pages_per_step_choices=(1, 2, 4),
 ) -> ConfigSpace:
     """Enumerate a candidate grid and tag each entry with its smem footprint."""
     if smem_limit is None:
         smem_limit = _device_smem_limit()
+    if num_warps_choices is None:
+        # Decode does little work per step, so threads that wait for each other cost more there.
+        num_warps_choices = (1, 2, 4, 8) if kind == "decode" else (4, 8)
     configs: list[TuneConfig] = []
     if kind == "prefill":
         for bm in block_m_choices:
@@ -227,11 +234,14 @@ def build_config_space(
             raise ValueError("page_size should be a power of two for decode tiling")
         for warps in num_warps_choices:
             for stages in num_stages_choices:
-                for split_k in split_k_choices:
-                    # Decode pages are fixed by the cache; BLOCK_M/BLOCK_N are
-                    # not free parameters, so they carry the page geometry.
-                    smem = decode_smem_bytes(page_size, head_dim, elem_bytes, stages)
-                    configs.append(TuneConfig(1, page_size, warps, stages, split_k, smem))
+                # Decode pages are fixed by the cache; BLOCK_M/BLOCK_N are
+                # not free parameters, so they carry the page geometry.
+                # The split-K kernel always reads one page per step.
+                shapes = [(split_k, 1) for split_k in split_k_choices]
+                shapes += [(1, pages) for pages in pages_per_step_choices if pages > 1]
+                for split_k, pages in shapes:
+                    smem = decode_smem_bytes(page_size, head_dim, elem_bytes, stages, pages)
+                    configs.append(TuneConfig(1, page_size, warps, stages, split_k, smem, pages))
     else:
         raise ValueError(f"unknown kind {kind!r}")
     return ConfigSpace(kind=kind, candidates=configs, smem_limit=smem_limit, head_dim=head_dim)
@@ -337,6 +347,7 @@ def autotune(
                 "num_warps": cfg.num_warps,
                 "num_stages": cfg.num_stages,
                 "split_k": cfg.split_k,
+                "pages_per_step": cfg.pages_per_step,
                 "smem_bytes": cfg.smem_bytes,
                 "latency_ms": latency,
                 "min_ms": stats["min_ms"],
@@ -364,6 +375,7 @@ def autotune(
                 "num_warps": int(winner.num_warps),
                 "num_stages": int(winner.num_stages),
                 "split_k": int(winner.split_k),
+                "pages_per_step": int(winner.pages_per_step),
             },
             {
                 "latency_ms": float(winner.latency_ms),

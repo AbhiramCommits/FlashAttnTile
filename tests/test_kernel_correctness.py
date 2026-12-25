@@ -181,6 +181,22 @@ def test_decode_split_k_matches_single(head_dim, dtype):
 
 
 @requires_gpu
+@pytest.mark.parametrize("pages_per_step", [1, 2, 4, 8])
+@pytest.mark.parametrize("num_warps", [1, 2, 4])
+@pytest.mark.parametrize("dtype", [torch.float16, torch.bfloat16])
+def test_decode_with_several_pages_per_step(pages_per_step, num_warps, dtype):
+    """Lengths end inside a page, inside a step, and exactly on both."""
+    lens = [1, 17, 64, 255, 1000]
+    cache = _make_cache(len(lens), lens, 16, 2, 128, dtype, seed=14)
+    q = (torch.randn(len(lens), 8, 128, device=DEV) * 0.2).to(dtype)
+    config = {"split_k": 1, "num_warps": num_warps, "pages_per_step": pages_per_step}
+    out = paged_decode_attention(q, cache, config=config)
+    ref = ref_attention_paged(q, cache.k_cache, cache.v_cache, cache.page_table, cache.seq_lens)
+    atol, rtol = _tol(dtype)
+    torch.testing.assert_close(out, ref, rtol=rtol, atol=atol)
+
+
+@requires_gpu
 @pytest.mark.parametrize("mode", ["int8", "float8_e4m3fn"])
 @pytest.mark.parametrize("dtype", [torch.float16, torch.bfloat16])
 def test_quantized_decode_kernel_matches_dequantized_reference(mode, dtype):
