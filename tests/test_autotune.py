@@ -57,7 +57,8 @@ def test_config_space_counts_and_smem_filtering():
     prefill = at.build_config_space("prefill", 128, 2, smem_limit=10**9)
     decode = at.build_config_space("decode", 128, 2, page_size=16, smem_limit=10**9)
     assert len(prefill) == 3 * 3 * 2 * 2
-    assert len(decode) == 2 * 2 * 4
+    # 4 warp counts, 2 stage counts, and 4 split-K values plus 2 and 4 pages per step
+    assert len(decode) == 4 * 2 * (4 + 2)
     assert all(c.smem_bytes > 0 for c in prefill.candidates)
 
     tight = at.build_config_space("decode", 128, 2, page_size=16, smem_limit=20_000)

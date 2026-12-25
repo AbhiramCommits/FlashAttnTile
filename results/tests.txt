@@ -1,19 +1,26 @@
-........................................................................ [ 33%]
-........................................................................ [ 66%]
-........................................................................ [100%]
+................................ssssss.................................. [ 30%]
+........................................................................ [ 60%]
+........................................................................ [ 90%]
+........................                                                 [100%]
 =============================== warnings summary ===============================
+../v/lib/python3.12/site-packages/torch/cuda/__init__.py:63
+  v/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+    import pynvml  # type: ignore[import]
+
 tests/test_numerics.py::test_numerics_table
-  /workspace/FlashAttnTile/tests/test_numerics.py:163: RuntimeWarning: paged_decode_attention: input tensor is not on CUDA; falling back to the PyTorch reference path. Kernel throughput requires a CUDA GPU with Triton installed.
+  FlashAttnTile/tests/test_numerics.py:163: RuntimeWarning: paged_decode_attention: input tensor is not on CUDA; falling back to the PyTorch reference path. Kernel throughput requires a CUDA GPU with Triton installed.
     split = paged_decode_attention(q, cache, config={"split_k": 4})
 
 tests/test_ops.py::test_compile_fullgraph_has_zero_graph_breaks
-  /workspace/FlashAttnTile/flashattn_tile/ops.py:54: RuntimeWarning: paged_decode_attention: input tensor is not on CUDA; falling back to the PyTorch reference path. Kernel throughput requires a CUDA GPU with Triton installed.
+  FlashAttnTile/flashattn_tile/ops.py:54: RuntimeWarning: paged_decode_attention: input tensor is not on CUDA; falling back to the PyTorch reference path. Kernel throughput requires a CUDA GPU with Triton installed.
     return paged_decode_attention(q, cache, softmax_scale=softmax_scale,
 
 tests/test_ops.py::test_compile_prefill_fullgraph
-  /workspace/FlashAttnTile/flashattn_tile/ops.py:89: RuntimeWarning: prefill_attention: input tensor is not on CUDA; falling back to the PyTorch reference path. Kernel throughput requires a CUDA GPU with Triton installed.
+  FlashAttnTile/flashattn_tile/ops.py:89: RuntimeWarning: prefill_attention: input tensor is not on CUDA; falling back to the PyTorch reference path. Kernel throughput requires a CUDA GPU with Triton installed.
     return prefill_attention(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-216 passed, 3 warnings in 15.99s
+=========================== short test summary info ============================
+SKIPPED [6] tests/test_decode.py:117: native CUDA extension unavailable: TypeError: not enough arguments for format string
+234 passed, 6 skipped, 4 warnings in 57.73s
 exit 0

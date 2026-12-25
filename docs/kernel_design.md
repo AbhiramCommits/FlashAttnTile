@@ -142,8 +142,8 @@ bandwidth while prefill is compared against the FP16 tensor-core roofline.
 
 * prefill: `BLOCK_M ∈ {32,64,128}`, `BLOCK_N ∈ {32,64,128}`, `num_warps ∈ {4,8}`,
   `num_stages ∈ {2,3}` → 36 candidates.
-* decode: `num_warps ∈ {4,8}`, `num_stages ∈ {2,3}`, `split_k ∈ {1,2,4,8}` →
-  16 candidates. `BLOCK_N` is the page size and `BLOCK_M=1`.
+* decode: `num_warps ∈ {1,2,4,8}`, `num_stages ∈ {2,3}`, and either `split_k ∈ {1,2,4,8}`
+  or `pages_per_step ∈ {2,4}` → 48 candidates. `BLOCK_N` is the page size and `BLOCK_M=1`.
 
 Each candidate carries its shared-memory size. The prefill formula matches what Triton 3.4 compiles
 (checked on a GPU by `tests/test_autotune.py`); the decode one is an upper estimate:
@@ -151,7 +151,7 @@ Each candidate carries its shared-memory size. The prefill formula matches what 
 ```
 prefill_smem = BLOCK_M*D*elem_bytes + (num_stages - 1) * 2*BLOCK_N*D*elem_bytes
              + (BLOCK_M*BLOCK_N*elem_bytes if BLOCK_M < D)
-decode_smem  = num_stages * (2*page_size*D) * elem_bytes + page_size*4
+decode_smem  = num_stages * (2*page_size*pages_per_step*D) * elem_bytes + page_size*pages_per_step*4
 ```
 
 Candidates whose estimate exceeds the device's opt-in shared-memory limit are

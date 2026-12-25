@@ -71,6 +71,7 @@ if HAS_TRITON:
         PAGE_SIZE: tl.constexpr,
         HEAD_DIM: tl.constexpr,
         GROUP: tl.constexpr,
+        PAGES_PER_STEP: tl.constexpr,
     ):
         b = tl.program_id(0)
         h = tl.program_id(1)
@@ -86,15 +87,19 @@ if HAS_TRITON:
         acc = tl.zeros([HEAD_DIM], tl.float32)
 
         num_pages = (seq_len + PAGE_SIZE - 1) // PAGE_SIZE
-        for page_i in range(0, num_pages):
-            phys = tl.load(PageTable + b * stride_pb + page_i * stride_pp).to(tl.int64)
-            offs_n = tl.arange(0, PAGE_SIZE)
-            logical = page_i * PAGE_SIZE + offs_n
+        # Each step ends in reductions across warps; reading several pages per step
+        # means fewer of them (results/ncu_decode.json).
+        for page_i in range(0, num_pages, PAGES_PER_STEP):
+            offs_s = tl.arange(0, PAGE_SIZE * PAGES_PER_STEP)
+            offs_n = offs_s % PAGE_SIZE
+            logical = page_i * PAGE_SIZE + offs_s
             mask = logical < seq_len
+            page_ptrs = PageTable + b * stride_pb + (logical // PAGE_SIZE) * stride_pp
+            phys = tl.load(page_ptrs, mask=mask, other=0).to(tl.int64)
 
             k_ptrs = (
                 KCache
-                + phys * stride_kp
+                + phys[:, None] * stride_kp
                 + offs_n[:, None] * stride_kt
                 + kv_head * stride_kh
                 + offs_d[None, :] * stride_kd
@@ -111,7 +116,7 @@ if HAS_TRITON:
 
             v_ptrs = (
                 VCache
-                + phys * stride_vp
+                + phys[:, None] * stride_vp
                 + offs_n[:, None] * stride_vt
                 + kv_head * stride_vh
                 + offs_d[None, :] * stride_vd
@@ -455,7 +460,7 @@ else:  # pragma: no cover - CPU-only hosts
     _decode_paged_quant_kernel = None
 
 
-DEFAULT_CONFIG = {"split_k": 1, "num_warps": 4, "num_stages": 2}
+DEFAULT_CONFIG = {"split_k": 1, "num_warps": 4, "num_stages": 2, "pages_per_step": 1}
 _WARNED: set[str] = set()
 
 
@@ -497,6 +502,10 @@ def _resolve_config(config: dict | None, signature: str) -> dict:
         raise ValueError(f"num_warps must be a power of two <= 32, got {resolved['num_warps']}")
     if resolved["num_stages"] < 1:
         raise ValueError(f"num_stages must be >= 1, got {resolved['num_stages']}")
+    if resolved["pages_per_step"] not in (1, 2, 4, 8, 16):
+        raise ValueError(
+            f"pages_per_step must be a power of two <= 16, got {resolved['pages_per_step']}"
+        )
     return resolved
 
 
@@ -544,7 +553,8 @@ def paged_decode_attention(
     q: ``[batch, num_heads, head_dim]`` fp16/bf16 (fp32 works on the CPU path).
     cache: :class:`PagedKVCache` with ``[pages, page_size, kv_heads, dim]`` K/V.
     softmax_scale: defaults to ``head_dim ** -0.5``.
-    config: ``split_k`` (1 disables split-K), ``num_warps``, ``num_stages``.
+    config: ``split_k`` (1 disables split-K), ``num_warps``, ``num_stages`` and
+        ``pages_per_step`` (pages read per loop step; only the plain kernel uses it).
     grouped: when True and ``num_heads > num_kv_heads`` (GQA/MQA), process each
         GQA group in a single program so every K/V page is read from HBM once
         per group instead of once per query head. Requires a power-of-two group
@@ -607,7 +617,7 @@ def paged_decode_attention(
             v_cache.stride(0), v_cache.stride(1), v_cache.stride(2), v_cache.stride(3),
             page_table.stride(0), page_table.stride(1),
             out.stride(0), out.stride(1), out.stride(2),
-            cache.page_size, cache.head_dim, group,
+            cache.page_size, cache.head_dim, group, cfg["pages_per_step"],
             num_warps=cfg["num_warps"], num_stages=cfg["num_stages"],
         )
         return out

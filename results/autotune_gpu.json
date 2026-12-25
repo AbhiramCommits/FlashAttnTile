@@ -1,470 +1,501 @@
 {
-  "generated_utc": "2026-12-23T23:54:04.624001+00:00",
+  "generated_utc": "2026-12-25T05:12:08.259201+00:00",
   "timing": "triton.testing.do_bench, warmup=25ms rep=100ms, median, L2 flushed",
   "records": [
     {
       "kind": "prefill",
       "signature": "B1_H32_Hkv8_D128_Lq512_Lk512_c1",
-      "default_ms": 0.2759679853916168,
-      "winner_ms": 0.25835199654102325,
-      "gain_vs_default": 1.068185998507646,
+      "default_ms": 0.46592000126838684,
+      "winner_ms": 0.4546560049057007,
+      "gain_vs_default": 1.0247747665073124,
       "num_candidates": 30,
       "winner": {
         "BLOCK_M": 128,
         "BLOCK_N": 64,
         "num_warps": 8,
         "num_stages": 3,
-        "split_k": 1
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "prefill",
       "signature": "B1_H32_Hkv8_D128_Lq1024_Lk1024_c1",
-      "default_ms": 0.45715200901031494,
-      "winner_ms": 0.4050559997558594,
-      "gain_vs_default": 1.1286143379825395,
+      "default_ms": 0.6410239934921265,
+      "winner_ms": 0.5713919997215271,
+      "gain_vs_default": 1.1218637884403966,
       "num_candidates": 30,
       "winner": {
         "BLOCK_M": 128,
-        "BLOCK_N": 32,
+        "BLOCK_N": 64,
         "num_warps": 8,
         "num_stages": 3,
-        "split_k": 1
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "prefill",
       "signature": "B1_H32_Hkv8_D128_Lq2048_Lk2048_c1",
-      "default_ms": 1.251471996307373,
-      "winner_ms": 0.9201279878616333,
-      "gain_vs_default": 1.360106433905765,
+      "default_ms": 1.351680040359497,
+      "winner_ms": 1.0598399639129639,
+      "gain_vs_default": 1.275362400346794,
       "num_candidates": 30,
       "winner": {
         "BLOCK_M": 128,
         "BLOCK_N": 64,
         "num_warps": 8,
         "num_stages": 3,
-        "split_k": 1
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "prefill",
       "signature": "B1_H32_Hkv8_D128_Lq4096_Lk4096_c1",
-      "default_ms": 4.483567953109741,
-      "winner_ms": 3.213792085647583,
-      "gain_vs_default": 1.395102058136501,
+      "default_ms": 4.645887851715088,
+      "winner_ms": 3.3126399517059326,
+      "gain_vs_default": 1.4024729277694559,
       "num_candidates": 30,
       "winner": {
         "BLOCK_M": 128,
         "BLOCK_N": 64,
         "num_warps": 8,
-        "num_stages": 2,
-        "split_k": 1
+        "num_stages": 3,
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "prefill",
       "signature": "B1_H32_Hkv8_D128_Lq8192_Lk8192_c1",
-      "default_ms": 17.11622428894043,
-      "winner_ms": 11.737248420715332,
-      "gain_vs_default": 1.4582825271663862,
+      "default_ms": 16.76799964904785,
+      "winner_ms": 11.759615898132324,
+      "gain_vs_default": 1.4258968825428189,
       "num_candidates": 30,
       "winner": {
         "BLOCK_M": 128,
         "BLOCK_N": 64,
         "num_warps": 8,
-        "num_stages": 3,
-        "split_k": 1
+        "num_stages": 2,
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "prefill",
       "signature": "B1_H8_Hkv2_D128_Lq2048_Lk2048_c1",
-      "default_ms": 0.47755199670791626,
-      "winner_ms": 0.412992000579834,
-      "gain_vs_default": 1.1563226310375045,
+      "default_ms": 0.6666240096092224,
+      "winner_ms": 0.5816320180892944,
+      "gain_vs_default": 1.1461267414389138,
       "num_candidates": 30,
       "winner": {
         "BLOCK_M": 128,
         "BLOCK_N": 64,
         "num_warps": 8,
-        "num_stages": 2,
-        "split_k": 1
+        "num_stages": 3,
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "prefill",
       "signature": "B1_H16_Hkv4_D128_Lq2048_Lk2048_c1",
-      "default_ms": 0.7238880097866058,
-      "winner_ms": 0.6109600067138672,
-      "gain_vs_default": 1.184836980869071,
+      "default_ms": 0.8724480271339417,
+      "winner_ms": 0.7342079877853394,
+      "gain_vs_default": 1.1882845755541134,
       "num_candidates": 30,
       "winner": {
         "BLOCK_M": 128,
         "BLOCK_N": 64,
         "num_warps": 8,
         "num_stages": 3,
-        "split_k": 1
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "prefill",
       "signature": "B1_H64_Hkv16_D128_Lq2048_Lk2048_c1",
-      "default_ms": 2.430783987045288,
-      "winner_ms": 1.7651519775390625,
-      "gain_vs_default": 1.3770961469472083,
+      "default_ms": 2.5630719661712646,
+      "winner_ms": 1.887727975845337,
+      "gain_vs_default": 1.3577549302480958,
       "num_candidates": 30,
       "winner": {
         "BLOCK_M": 128,
         "BLOCK_N": 64,
         "num_warps": 8,
         "num_stages": 3,
-        "split_k": 1
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "prefill",
       "signature": "B1_H32_Hkv32_D128_Lq2048_Lk2048_c1",
-      "default_ms": 1.290112018585205,
-      "winner_ms": 0.9188799858093262,
-      "gain_vs_default": 1.4040049174092166,
+      "default_ms": 1.4607360363006592,
+      "winner_ms": 1.0869760513305664,
+      "gain_vs_default": 1.3438530080884243,
       "num_candidates": 30,
       "winner": {
         "BLOCK_M": 128,
         "BLOCK_N": 64,
         "num_warps": 8,
         "num_stages": 3,
-        "split_k": 1
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "prefill",
       "signature": "B1_H32_Hkv1_D128_Lq2048_Lk2048_c1",
-      "default_ms": 1.2610559463500977,
-      "winner_ms": 0.894976019859314,
-      "gain_vs_default": 1.4090388103899474,
+      "default_ms": 1.3552639484405518,
+      "winner_ms": 1.050112009048462,
+      "gain_vs_default": 1.290589895899388,
       "num_candidates": 30,
       "winner": {
         "BLOCK_M": 128,
         "BLOCK_N": 64,
         "num_warps": 8,
         "num_stages": 3,
-        "split_k": 1
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B1_H32_Hkv8_D128_P16_L128_sk1",
-      "default_ms": 0.18964800238609314,
-      "winner_ms": 0.18758400529623032,
-      "gain_vs_default": 1.0110030547999196,
-      "num_candidates": 16,
+      "default_ms": 0.3665919899940491,
+      "winner_ms": 0.36403200030326843,
+      "gain_vs_default": 1.0070323204791005,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
         "num_warps": 4,
-        "num_stages": 3,
-        "split_k": 1
+        "num_stages": 2,
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B1_H32_Hkv8_D128_P16_L1024_sk1",
-      "default_ms": 0.29721599817276,
-      "winner_ms": 0.23123200237751007,
-      "gain_vs_default": 1.2853584067811006,
-      "num_candidates": 16,
+      "default_ms": 0.502784013748169,
+      "winner_ms": 0.4423680007457733,
+      "gain_vs_default": 1.1365741032365413,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
+        "num_warps": 8,
         "num_stages": 2,
-        "split_k": 8
+        "split_k": 1,
+        "pages_per_step": 4
       }
     },
     {
       "kind": "decode",
       "signature": "B1_H32_Hkv8_D128_P16_L4096_sk1",
-      "default_ms": 0.6034719944000244,
-      "winner_ms": 0.33212798833847046,
-      "gain_vs_default": 1.8169862691157128,
-      "num_candidates": 16,
+      "default_ms": 0.8796160221099854,
+      "winner_ms": 0.49663999676704407,
+      "gain_vs_default": 1.771134076667171,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
+        "num_warps": 1,
         "num_stages": 3,
-        "split_k": 8
+        "split_k": 8,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B1_H32_Hkv8_D128_P16_L16384_sk1",
-      "default_ms": 1.9550560116767883,
-      "winner_ms": 0.7873920202255249,
-      "gain_vs_default": 2.4829512637387676,
-      "num_candidates": 16,
+      "default_ms": 2.4545280933380127,
+      "winner_ms": 0.8017920255661011,
+      "gain_vs_default": 3.0613027007907765,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
-        "num_stages": 2,
-        "split_k": 8
+        "num_warps": 1,
+        "num_stages": 3,
+        "split_k": 8,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B8_H32_Hkv8_D128_P16_L128_sk1",
-      "default_ms": 0.2794240117073059,
-      "winner_ms": 0.20710399746894836,
-      "gain_vs_default": 1.3491966119543428,
-      "num_candidates": 16,
+      "default_ms": 0.3911679983139038,
+      "winner_ms": 0.3665919899940491,
+      "gain_vs_default": 1.0670391306701865,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
+        "num_warps": 1,
         "num_stages": 3,
-        "split_k": 1
+        "split_k": 1,
+        "pages_per_step": 2
       }
     },
     {
       "kind": "decode",
       "signature": "B8_H32_Hkv8_D128_P16_L1024_sk1",
-      "default_ms": 0.4807039946317673,
-      "winner_ms": 0.4152640104293823,
-      "gain_vs_default": 1.1575864571907402,
-      "num_candidates": 16,
+      "default_ms": 0.6041600108146667,
+      "winner_ms": 0.5422080159187317,
+      "gain_vs_default": 1.1142587218873221,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
+        "num_warps": 1,
         "num_stages": 2,
-        "split_k": 2
+        "split_k": 1,
+        "pages_per_step": 2
       }
     },
     {
       "kind": "decode",
       "signature": "B8_H32_Hkv8_D128_P16_L4096_sk1",
-      "default_ms": 1.2360320091247559,
-      "winner_ms": 1.1631680130958557,
-      "gain_vs_default": 1.0626427095729425,
-      "num_candidates": 16,
+      "default_ms": 1.415168046951294,
+      "winner_ms": 1.0071040391921997,
+      "gain_vs_default": 1.4051855537054576,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
-        "num_stages": 2,
-        "split_k": 8
+        "num_warps": 1,
+        "num_stages": 3,
+        "split_k": 1,
+        "pages_per_step": 2
       }
     },
     {
       "kind": "decode",
       "signature": "B8_H32_Hkv8_D128_P16_L16384_sk1",
-      "default_ms": 5.35260796546936,
-      "winner_ms": 4.5194079875946045,
-      "gain_vs_default": 1.1843604251180286,
-      "num_candidates": 16,
+      "default_ms": 5.603312015533447,
+      "winner_ms": 2.5927679538726807,
+      "gain_vs_default": 2.161131314186476,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
-        "num_stages": 3,
-        "split_k": 8
+        "num_warps": 1,
+        "num_stages": 2,
+        "split_k": 2,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B32_H32_Hkv8_D128_P16_L128_sk1",
-      "default_ms": 0.2898240089416504,
-      "winner_ms": 0.29046401381492615,
-      "gain_vs_default": 0.99779661216937,
-      "num_candidates": 16,
+      "default_ms": 0.4756480008363724,
+      "winner_ms": 0.43827199935913086,
+      "gain_vs_default": 1.0852803773270825,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
+        "num_warps": 1,
         "num_stages": 2,
-        "split_k": 1
+        "split_k": 1,
+        "pages_per_step": 2
       }
     },
     {
       "kind": "decode",
       "signature": "B32_H32_Hkv8_D128_P16_L1024_sk1",
-      "default_ms": 1.1302080154418945,
-      "winner_ms": 1.1679359674453735,
-      "gain_vs_default": 0.9676969002966821,
-      "num_candidates": 16,
+      "default_ms": 1.3066240549087524,
+      "winner_ms": 1.0721280574798584,
+      "gain_vs_default": 1.2187201386932265,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
-        "num_stages": 2,
-        "split_k": 1
+        "num_warps": 1,
+        "num_stages": 3,
+        "split_k": 4,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B32_H32_Hkv8_D128_P16_L4096_sk1",
-      "default_ms": 5.035200119018555,
-      "winner_ms": 4.463680028915405,
-      "gain_vs_default": 1.1280378715322072,
-      "num_candidates": 16,
+      "default_ms": 5.91923189163208,
+      "winner_ms": 2.7996160984039307,
+      "gain_vs_default": 2.1143012768810165,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
-        "num_stages": 3,
-        "split_k": 8
+        "num_warps": 1,
+        "num_stages": 2,
+        "split_k": 8,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B32_H32_Hkv8_D128_P16_L16384_sk1",
-      "default_ms": 22.457664489746094,
-      "winner_ms": 18.135135650634766,
-      "gain_vs_default": 1.2383510618493792,
-      "num_candidates": 16,
+      "default_ms": 24.52070426940918,
+      "winner_ms": 10.440704345703125,
+      "gain_vs_default": 2.3485680139482814,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
+        "num_warps": 1,
         "num_stages": 2,
-        "split_k": 8
+        "split_k": 4,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B128_H32_Hkv8_D128_P16_L128_sk1",
-      "default_ms": 0.6148480176925659,
-      "winner_ms": 0.624351978302002,
-      "gain_vs_default": 0.9847778802026332,
-      "num_candidates": 16,
+      "default_ms": 0.8217599987983704,
+      "winner_ms": 0.7296000123023987,
+      "gain_vs_default": 1.1263157688349572,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
-        "num_stages": 2,
-        "split_k": 1
+        "num_warps": 1,
+        "num_stages": 3,
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B128_H32_Hkv8_D128_P16_L1024_sk1",
-      "default_ms": 5.328144073486328,
-      "winner_ms": 4.450960159301758,
-      "gain_vs_default": 1.1970774580741648,
-      "num_candidates": 16,
+      "default_ms": 5.910016059875488,
+      "winner_ms": 2.845695972442627,
+      "gain_vs_default": 2.076826237626002,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
-        "num_stages": 3,
-        "split_k": 4
+        "num_warps": 1,
+        "num_stages": 2,
+        "split_k": 4,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B128_H32_Hkv8_D128_P16_L4096_sk1",
-      "default_ms": 30.046527862548828,
-      "winner_ms": 18.664127349853516,
-      "gain_vs_default": 1.6098544174788139,
-      "num_candidates": 16,
+      "default_ms": 29.879295349121094,
+      "winner_ms": 12.392448425292969,
+      "gain_vs_default": 2.411088940918043,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
+        "num_warps": 1,
         "num_stages": 2,
-        "split_k": 8
+        "split_k": 8,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B128_H32_Hkv8_D128_P16_L16384_sk1",
-      "default_ms": 126.89212799072266,
-      "winner_ms": 91.31510162353516,
-      "gain_vs_default": 1.3896072581056849,
-      "num_candidates": 16,
+      "default_ms": 122.4079360961914,
+      "winner_ms": 49.928192138671875,
+      "gain_vs_default": 2.451679719470162,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
+        "num_warps": 2,
         "num_stages": 3,
-        "split_k": 8
+        "split_k": 8,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B32_H32_Hkv8_D128_P8_L4096_sk1",
-      "default_ms": 8.029855728149414,
-      "winner_ms": 6.884239912033081,
-      "gain_vs_default": 1.1664113730426349,
-      "num_candidates": 16,
+      "default_ms": 8.311295986175537,
+      "winner_ms": 2.5410560369491577,
+      "gain_vs_default": 3.2708038962234944,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 8,
-        "num_warps": 4,
+        "num_warps": 1,
         "num_stages": 2,
-        "split_k": 4
+        "split_k": 1,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B32_H32_Hkv8_D128_P32_L4096_sk1",
-      "default_ms": 3.768623948097229,
-      "winner_ms": 3.124959945678711,
-      "gain_vs_default": 1.2059751208358993,
-      "num_candidates": 16,
+      "default_ms": 3.7253119945526123,
+      "winner_ms": 2.743824005126953,
+      "gain_vs_default": 1.3577080700481177,
+      "num_candidates": 40,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 32,
-        "num_warps": 4,
-        "num_stages": 2,
-        "split_k": 8
+        "num_warps": 2,
+        "num_stages": 3,
+        "split_k": 8,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B32_H32_Hkv8_D128_P64_L4096_sk1",
-      "default_ms": 3.571199893951416,
-      "winner_ms": 2.6722079515457153,
-      "gain_vs_default": 1.3364228977335715,
-      "num_candidates": 16,
+      "default_ms": 3.450368046760559,
+      "winner_ms": 2.7545599937438965,
+      "gain_vs_default": 1.2526022503038483,
+      "num_candidates": 32,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 64,
-        "num_warps": 4,
+        "num_warps": 2,
         "num_stages": 3,
-        "split_k": 8
+        "split_k": 8,
+        "pages_per_step": 1
       }
     },
     {
       "kind": "decode",
       "signature": "B32_H8_Hkv2_D128_P16_L4096_sk1",
-      "default_ms": 1.2598719596862793,
-      "winner_ms": 1.1869120001792908,
-      "gain_vs_default": 1.0614704034469005,
-      "num_candidates": 16,
+      "default_ms": 1.4679040312767029,
+      "winner_ms": 0.9871520102024078,
+      "gain_vs_default": 1.4870091091398583,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
+        "num_warps": 1,
         "num_stages": 2,
-        "split_k": 4
+        "split_k": 1,
+        "pages_per_step": 2
       }
     },
     {
       "kind": "decode",
       "signature": "B32_H64_Hkv16_D128_P16_L4096_sk1",
-      "default_ms": 10.435376167297363,
-      "winner_ms": 8.987760066986084,
-      "gain_vs_default": 1.1610652809512212,
-      "num_candidates": 16,
+      "default_ms": 11.700223922729492,
+      "winner_ms": 5.015551805496216,
+      "gain_vs_default": 2.3327889684855774,
+      "num_candidates": 48,
       "winner": {
         "BLOCK_M": 1,
         "BLOCK_N": 16,
-        "num_warps": 4,
+        "num_warps": 1,
         "num_stages": 3,
-        "split_k": 8
+        "split_k": 8,
+        "pages_per_step": 1
       }
     }
   ]
